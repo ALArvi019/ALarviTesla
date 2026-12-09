@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Se activa con: git config core.hooksPath .githooks
+exec "$(git rev-parse --show-toplevel)/herramientas/comprobar_privacidad.sh"

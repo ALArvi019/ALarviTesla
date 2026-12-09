@@ -1,0 +1,35 @@
+# Secretos y configuración local: viven fuera del repo o aquí ignorados.
+.env
+.env.*
+!.env.ejemplo
+*.pem
+*.key
+*.crt
+*.p12
+*.jks
+*.keystore
+google-services.json
+cuenta-servicio*.json
+privado.txt
+
+# Datos de ejecución
+servidor/datos/
+servidor/certs/
+servidor/claude/
+servidor/clips/
+servidor/telemetria/config.json
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+*.iml
+.kotlin/

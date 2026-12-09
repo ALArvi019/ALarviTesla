@@ -1,0 +1,31 @@
+{
+    "host": "0.0.0.0",
+    "port": 4443,
+    "log_level": "info",
+    "json_log_enable": true,
+    "namespace": "alarvitesla",
+    "reliable_ack": false,
+    "transmit_decoded_records": true,
+    "rate_limit": {
+        "enabled": true,
+        "message_interval_time": 30,
+        "message_limit": 1000
+    },
+    "mqtt": {
+        "broker": "${MQTT_HOST}:${MQTT_PUERTO}",
+        "client_id": "alarvitesla-telemetria",
+        "topic_base": "${MQTT_BASE}",
+        "qos": 1,
+        "retained": false
+    },
+    "records": {
+        "V": ["mqtt"],
+        "alerts": ["mqtt"],
+        "errors": ["logger"],
+        "connectivity": ["mqtt"]
+    },
+    "tls": {
+        "server_cert": "/certs/servidor.crt",
+        "server_key": "/certs/servidor.key"
+    }
+}

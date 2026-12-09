@@ -1,0 +1,61 @@
+# Tres contenedores:
+#   alarvitesla              API para la app, motor de reglas y Claude.
+#   alarvitesla-proxy        tesla-http-proxy, firma los comandos con la clave de la app.
+#   alarvitesla-telemetria   fleet-telemetry, recibe al coche por mTLS y publica en MQTT.
+#
+# La red es la del resto de servicios de casa (MQTT, Postgres de TeslaMate y el proxy
+# inverso). Su nombre va en RED_DOCKER dentro del .env.
+services:
+  alarvitesla:
+    build: .
+    container_name: alarvitesla
+    restart: unless-stopped
+    env_file:
+      - .env
+      - .env.claude
+    volumes:
+      - ./datos:/datos
+      - ./certs/proxy/tls-cert.pem:/certs/proxy/tls-cert.pem:ro
+      - ./certs/telemetria/ca.crt:/certs/telemetria/ca.crt:ro
+      - ./certs/fcm:/certs/fcm:ro
+      - ./clips:/clips:ro
+      - ./claude:/home/node/.claude
+    depends_on:
+      - alarvitesla-proxy
+    networks:
+      - casa
+    mem_limit: 700m
+
+  alarvitesla-proxy:
+    image: tesla/vehicle-command:0.4.1
+    container_name: alarvitesla-proxy
+    restart: unless-stopped
+    command: ["-tls-key", "/config/tls-key.pem", "-cert", "/config/tls-cert.pem",
+              "-key-file", "/config/fleet-key.pem", "-host", "0.0.0.0", "-port", "4443"]
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ./certs/proxy:/config:ro
+    networks:
+      - casa
+    mem_limit: 100m
+
+  alarvitesla-telemetria:
+    image: tesla/fleet-telemetry:v0.10.2
+    container_name: alarvitesla-telemetria
+    restart: unless-stopped
+    command: ["/fleet-telemetry", "-config=/etc/fleet-telemetry/config.json"]
+    volumes:
+      - ./telemetria/config.json:/etc/fleet-telemetry/config.json:ro
+      - ./certs/telemetria:/certs:ro
+    ports:
+      # El coche entra por aquí desde internet. El router tiene que llevar este puerto a la Raspberry.
+      - "${TELEMETRIA_PUERTO:-4443}:4443"
+    networks:
+      - casa
+    mem_limit: 150m
+
+networks:
+  casa:
+    name: ${RED_DOCKER:-homelab_homelab-net}
+    external: true
