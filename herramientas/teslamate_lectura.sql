@@ -6,7 +6,6 @@ GRANT CONNECT ON DATABASE teslamate TO alarvitesla_lectura;
 GRANT USAGE ON SCHEMA public TO alarvitesla_lectura;
 GRANT SELECT ON ALL TABLES IN SCHEMA public TO alarvitesla_lectura;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO alarvitesla_lectura;
--- Los tokens de TeslaMate no se le enseñan ni cifrados.
-REVOKE SELECT ON TABLE tokens FROM alarvitesla_lectura;
+-- Los tokens de TeslaMate están en el esquema private, al que este usuario no tiene acceso.
 ALTER ROLE alarvitesla_lectura SET default_transaction_read_only = on;
 ALTER ROLE alarvitesla_lectura SET statement_timeout = '20s';
