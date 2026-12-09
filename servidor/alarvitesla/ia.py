@@ -25,7 +25,7 @@ from .config import Config
 log = logging.getLogger(__name__)
 
 ESTILO = (
-    "Escribe en español de España, claro y breve, sin tecnicismos. "
+    "Escribe en español de España, claro y breve, sin tecnicismos, tuteando al dueño. "
     "No uses guiones ni punto y coma en el texto, separa con comas o con frases. "
     "No inventes nada que no esté en los datos."
 )

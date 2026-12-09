@@ -35,7 +35,7 @@ if [ -f "$CERTS/fcm/cuenta-servicio.json" ]; then
     rsync -a --chmod=F600 "$CERTS/fcm/cuenta-servicio.json" "$RPI:$DESTINO/certs/fcm/"
 fi
 # Los contenedores de Tesla no corren como el usuario de la Raspberry: necesitan leer sus ficheros.
-ssh "$RPI" "chmod 644 $DESTINO/certs/proxy/* $DESTINO/certs/telemetria/*; chmod 600 $DESTINO/.env $DESTINO/.env.claude"
+ssh "$RPI" "chmod 755 $DESTINO/certs $DESTINO/certs/proxy $DESTINO/certs/telemetria; chmod 644 $DESTINO/certs/proxy/* $DESTINO/certs/telemetria/*; chmod 600 $DESTINO/.env $DESTINO/.env.claude"
 
 # La configuración del servidor de telemetría sale de la plantilla con los valores del .env.
 ssh "$RPI" "cd $DESTINO && python3 - <<'PY'

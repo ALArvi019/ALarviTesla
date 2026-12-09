@@ -40,7 +40,11 @@ class Incidente:
 
     @property
     def ultimo(self) -> datetime:
-        return self.eventos[-1].ts if self.eventos else self.inicio
+        """Momento de la última actividad: el final de la última detección, si se sabe."""
+        if not self.eventos:
+            return self.inicio
+        e = self.eventos[-1]
+        return e.ts + timedelta(seconds=e.duracion or 0)
 
     @property
     def abierto(self) -> bool:
