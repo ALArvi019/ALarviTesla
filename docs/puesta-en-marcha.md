@@ -59,7 +59,7 @@ ni los comandos ni la configuración de telemetría.
    `herramientas/teslamate_lectura.sql`.
 3. Copia la cuenta de servicio de Firebase a `~/.config/alarvitesla/certs/fcm/cuenta-servicio.json`.
 4. Despliega: `ALARVITESLA_RPI=usuario@host herramientas/desplegar.sh`.
-5. Abre en el router el puerto de telemetría (4443 por defecto) hacia el servidor.
+5. Abre en el router el puerto de telemetría (4443 por defecto) hacia el servidor. Si no puedes o no quieres abrir otro puerto, `herramientas/nginx-sni.plantilla.conf` explica cómo compartir el de las webs repartiendo por nombre.
 6. Pon delante de la API un nginx con mTLS. Hay una plantilla en `herramientas/nginx-api.plantilla.conf`.
 
 El servidor manda la configuración de telemetría al coche al arrancar. Para comprobarla:

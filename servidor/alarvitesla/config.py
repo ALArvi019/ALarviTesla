@@ -37,7 +37,9 @@ class Config:
 
     # Fleet Telemetry: el servidor que recibe al coche y el broker MQTT al que publica.
     telemetria_host: str = field(default_factory=lambda: _texto("TELEMETRIA_HOST"))
-    telemetria_puerto: int = field(default_factory=lambda: int(_numero("TELEMETRIA_PUERTO", 4443)))
+    # Puerto por el que entra el coche desde fuera. Si el router lo lleva a otro sitio
+    # (por ejemplo a un nginx que reparte por nombre), va en TELEMETRIA_PUERTO_COCHE.
+    telemetria_puerto: int = field(default_factory=lambda: int(_numero("TELEMETRIA_PUERTO_COCHE", _numero("TELEMETRIA_PUERTO", 4443))))
     telemetria_ca: str = field(default_factory=lambda: _texto("TELEMETRIA_CA", "/certs/telemetria/ca.crt"))
     mqtt_host: str = field(default_factory=lambda: _texto("MQTT_HOST", "localhost"))
     mqtt_puerto: int = field(default_factory=lambda: int(_numero("MQTT_PUERTO", 1883)))
