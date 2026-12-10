@@ -29,7 +29,7 @@ from pathlib import Path
 CONFIG = Path(os.environ.get("ALARVITESLA_CONFIG", Path.home() / ".config" / "alarvitesla"))
 URL_AUTORIZAR = "https://auth.tesla.com/oauth2/v3/authorize"
 URL_TOKEN = "https://fleet-auth.prd.vn.cloud.tesla.com/oauth2/v3/token"
-PUERTO = 8765
+PUERTO = 8766
 REDIRECCION = f"http://localhost:{PUERTO}/callback"
 ALCANCES = "openid offline_access vehicle_device_data vehicle_location vehicle_cmds"
 

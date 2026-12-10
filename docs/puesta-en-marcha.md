@@ -36,7 +36,7 @@ fichero (y un `.nojekyll` para que GitHub sirva la carpeta oculta).
 En developer.tesla.com crea una aplicación:
 
 * Allowed origin: `https://<dominio>` (el de la clave pública).
-* Redirect URI: `http://localhost:8765/callback`.
+* Redirect URI: `http://localhost:8766/callback`.
 * Permisos: información del vehículo, ubicación y comandos.
 
 Guarda `TESLA_CLIENT_ID` y `TESLA_CLIENT_SECRET` en `~/.config/alarvitesla/tesla.env` y:
