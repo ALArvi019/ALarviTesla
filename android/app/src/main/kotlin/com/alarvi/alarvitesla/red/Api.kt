@@ -28,7 +28,9 @@ class Api(private val red: Red) {
 
     private suspend fun texto(metodo: String, ruta: String, cuerpo: String? = null, cliente: OkHttpClient = red.api): String =
         withContext(Dispatchers.IO) {
-            val url = red.base.newBuilder().addPathSegments(ruta.trimStart('/')).build()
+            // addPathSegments codificaría el '?', así que la consulta va aparte.
+            val (camino, consulta) = ruta.trimStart('/').split('?', limit = 2).let { it[0] to it.getOrNull(1) }
+            val url = red.base.newBuilder().addPathSegments(camino).encodedQuery(consulta).build()
             val req = Request.Builder().url(url).method(metodo, cuerpo?.toRequestBody(tipoJson)).build()
             cliente.newCall(req).execute().use { r ->
                 val body = r.body.string()
