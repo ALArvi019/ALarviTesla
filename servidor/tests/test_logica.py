@@ -195,3 +195,60 @@ def test_carga():
 
 def test_distancia():
     assert 3500 < distancia_m(CASA, LEJOS) < 4500
+
+
+# ---------------------------------------------------------------- alta desde la app
+
+def test_login_lleva_la_vuelta_y_el_estado():
+    from urllib.parse import parse_qs, urlparse
+
+    from alarvitesla import alta
+
+    url = alta.url_login("cliente-001", "https://ejemplo.es/vuelta/", "estado-001")
+    q = parse_qs(urlparse(url).query)
+    assert url.startswith(alta.URL_AUTORIZAR)
+    assert q["redirect_uri"] == ["https://ejemplo.es/vuelta/"]
+    assert q["state"] == ["estado-001"]
+    assert "offline_access" in q["scope"][0]
+
+
+def test_estado_del_login_caduca_y_no_se_confunde():
+    from alarvitesla import alta
+
+    e = alta.nuevo_estado(1000.0)
+    assert alta.estado_valido(e, e["valor"], 1000.0 + 60)
+    assert not alta.estado_valido(e, e["valor"], 1000.0 + alta.MINUTOS_ESTADO * 60 + 1)
+    assert not alta.estado_valido(e, "otro", 1001.0)
+    assert not alta.estado_valido(None, e["valor"], 1001.0)
+    assert not alta.estado_valido(e, "", 1001.0)
+
+
+def test_coches_y_vin():
+    from alarvitesla import alta
+
+    coches = alta.resumir_coches([
+        {"vin": "PRUEBAVIN00000001", "display_name": "Rayo", "state": "asleep"},
+        {"vin": "PRUEBAVIN00000002", "display_name": None, "state": "online"},
+        {"display_name": "sin vin"},
+    ])
+    assert [c["nombre"] for c in coches] == ["Rayo", "Tesla …0002"]
+    assert coches[0]["estado"] == "asleep"
+    assert alta.resumir_coches(None) == []
+    assert alta.vin_valido("PRUEBAVIN00000001")
+    assert not alta.vin_valido("PRUEBAVIN0000000")
+    assert not alta.vin_valido("PRUEBAVIN0000000/")
+    assert alta.enlace_llave("ejemplo.es") == "https://tesla.com/_ak/ejemplo.es"
+    assert alta.enlace_llave("") == ""
+
+
+def test_redireccion_sale_del_dominio(monkeypatch):
+    from alarvitesla.config import Config
+
+    monkeypatch.setenv("TESLA_DOMINIO", "ejemplo.es")
+    monkeypatch.delenv("TESLA_REDIRECCION_APP", raising=False)
+    assert Config().redireccion == "https://ejemplo.es/vuelta/"
+    monkeypatch.setenv("TESLA_REDIRECCION_APP", "https://otro.es/v/")
+    assert Config().redireccion == "https://otro.es/v/"
+    monkeypatch.delenv("TESLA_DOMINIO")
+    monkeypatch.delenv("TESLA_REDIRECCION_APP")
+    assert Config().redireccion == ""

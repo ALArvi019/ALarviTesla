@@ -38,6 +38,8 @@ class Motor:
     def __init__(self, config: Config):
         self.config = config
         self.db = BaseDatos(config.db)
+        # El coche elegido desde la app manda sobre TESLA_VIN.
+        config.vin = self.db.interno("_vin") or config.vin
         self.tesla = Tesla(config)
         self.avisador = Avisador(self.db, config.fcm_cuenta_servicio)
         self.claude = Claude(config)
@@ -355,9 +357,16 @@ class Motor:
 
     # ------------------------------------------------------------ telemetría
 
+    def elegir_coche(self, vin: str) -> None:
+        """Cambia el coche vigilado. La telemetría se le manda en cuanto se pide o en la próxima hora."""
+        with self._cerrojo:
+            self.config.vin = vin
+            self.db.guardar_interno("_vin", vin)
+            self.db.guardar_interno("_telemetria_configurada", None)
+
     def _renovar_telemetria(self) -> None:
         """Manda la configuración al coche al arrancar y luego cada 30 días."""
-        if not self.tesla.tiene_tokens() or not self.config.telemetria_host:
+        if not self.tesla.tiene_tokens() or not self.config.telemetria_host or not self.config.vin:
             return
         ultima = self.db.interno("_telemetria_configurada")
         if ultima and ahora() - datetime.fromisoformat(ultima) < timedelta(days=30):

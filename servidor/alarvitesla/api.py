@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import logging
 import secrets
+import time
 from pathlib import Path
 from typing import Any
 
@@ -15,9 +16,11 @@ from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
+from . import alta
 from .config import Config
+from .db import ahora, iso
 from .motor import Motor
-from .tesla import COMANDOS
+from .tesla import COMANDOS, ErrorTesla
 
 log = logging.getLogger(__name__)
 
@@ -217,6 +220,84 @@ def chat_historial() -> list[dict]:
     return motor.db.interno("_chat_historial", [])
 
 
+# ------------------------------------------------------------ alta del coche desde la app
+
+def _con_tesla(funcion):
+    try:
+        return funcion()
+    except ErrorTesla as e:
+        raise HTTPException(status_code=502, detail=str(e)[:300])
+
+
+@app.get("/alta", dependencies=[Depends(autorizado)])
+def estado_alta() -> dict:
+    """Lo que se sabe sin preguntar a Tesla, para pintar los pasos."""
+    return {
+        "app_tesla": bool(config.client_id and config.client_secret),
+        "dominio": config.dominio,
+        "redireccion": config.redireccion,
+        "tesla_vinculado": motor.tesla.tiene_tokens(),
+        "vin": config.vin,
+        "enlace_llave": alta.enlace_llave(config.dominio),
+        "telemetria_lista": bool(config.telemetria_host),
+        "telemetria_enviada": motor.db.interno("_telemetria_configurada"),
+    }
+
+
+@app.post("/alta/login", dependencies=[Depends(autorizado)])
+def login_tesla() -> dict:
+    if not (config.client_id and config.client_secret and config.redireccion):
+        raise HTTPException(status_code=409, detail="Faltan TESLA_CLIENT_ID, TESLA_CLIENT_SECRET o TESLA_DOMINIO en el servidor")
+    estado = alta.nuevo_estado(time.time())
+    motor.db.guardar_interno("_alta_estado", estado)
+    return {"url": alta.url_login(config.client_id, config.redireccion, estado["valor"])}
+
+
+class Codigo(BaseModel):
+    codigo: str
+    estado: str
+
+
+@app.post("/alta/codigo", dependencies=[Depends(autorizado)])
+def codigo_tesla(c: Codigo) -> dict:
+    if not alta.estado_valido(motor.db.interno("_alta_estado"), c.estado, time.time()):
+        raise HTTPException(status_code=400, detail="El login ha caducado o no es de esta app. Vuelve a empezar.")
+    motor.db.guardar_interno("_alta_estado", None)
+    _con_tesla(lambda: motor.tesla.canjear_codigo(c.codigo.strip(), config.redireccion))
+    coches = alta.resumir_coches(_con_tesla(motor.tesla.coches))
+    # Con un solo coche no hay nada que elegir.
+    if len(coches) == 1 and coches[0]["vin"] != config.vin:
+        motor.elegir_coche(coches[0]["vin"])
+    return {"coches": coches, "vin": config.vin}
+
+
+@app.get("/alta/coches", dependencies=[Depends(autorizado)])
+def coches_tesla() -> list[dict]:
+    return alta.resumir_coches(_con_tesla(motor.tesla.coches))
+
+
+class Eleccion(BaseModel):
+    vin: str
+
+
+@app.post("/alta/coche", dependencies=[Depends(autorizado)])
+def elegir_coche(e: Eleccion) -> dict:
+    vin = e.vin.strip().upper()
+    if not alta.vin_valido(vin):
+        raise HTTPException(status_code=400, detail="VIN no válido")
+    if vin not in {c["vin"] for c in alta.resumir_coches(_con_tesla(motor.tesla.coches))}:
+        raise HTTPException(status_code=404, detail="Ese coche no está en tu cuenta de Tesla")
+    motor.elegir_coche(vin)
+    return {"vin": vin}
+
+
+@app.get("/alta/llave", dependencies=[Depends(autorizado)])
+def llave() -> dict:
+    if not config.vin:
+        raise HTTPException(status_code=409, detail="Todavía no hay coche elegido")
+    return {"emparejada": _con_tesla(motor.tesla.llave_emparejada)}
+
+
 # ------------------------------------------------------------ telemetría y actualización de la app
 
 @app.get("/telemetria", dependencies=[Depends(autorizado)])
@@ -233,7 +314,7 @@ def configurar_telemetria() -> dict:
         resultado = motor.tesla.configurar_telemetria()
     except Exception as e:
         raise HTTPException(status_code=502, detail=str(e)[:300])
-    motor.db.guardar_interno("_telemetria_configurada", None)
+    motor.db.guardar_interno("_telemetria_configurada", iso(ahora()))
     return resultado
 
 

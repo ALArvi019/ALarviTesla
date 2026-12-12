@@ -8,7 +8,7 @@ plugins {
 }
 
 // La versión se cambia aquí. El código de Android sale de ella y siempre crece.
-val versionNombre = "0.1.2"
+val versionNombre = "0.2.0"
 val versionPartes = versionNombre.split(".").map { it.toInt() }
 val versionCodigo = versionPartes[0] * 10_000 + versionPartes[1] * 100 + versionPartes[2]
 

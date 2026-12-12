@@ -33,7 +33,12 @@ class Config:
     # El proxy firma los comandos con la clave privada de la app.
     url_proxy: str = field(default_factory=lambda: _texto("TESLA_PROXY", "https://alarvitesla-proxy:4443"))
     ca_proxy: str = field(default_factory=lambda: _texto("TESLA_PROXY_CA", "/certs/proxy/tls-cert.pem"))
+    # Si está vacío se elige desde la app, que lo guarda en la base de datos.
     vin: str = field(default_factory=lambda: _texto("TESLA_VIN"))
+    # Dominio que publica la clave pública. Sirve para el enlace de la llave virtual y
+    # para la página a la que vuelve el login de Tesla hecho desde la app.
+    dominio: str = field(default_factory=lambda: _texto("TESLA_DOMINIO"))
+    redireccion_app: str = field(default_factory=lambda: _texto("TESLA_REDIRECCION_APP"))
 
     # Fleet Telemetry: el servidor que recibe al coche y el broker MQTT al que publica.
     telemetria_host: str = field(default_factory=lambda: _texto("TELEMETRIA_HOST"))
@@ -72,6 +77,12 @@ class Config:
         if self.casa_lat is None or self.casa_lon is None:
             return None
         return self.casa_lat, self.casa_lon
+
+    @property
+    def redireccion(self) -> str:
+        if self.redireccion_app:
+            return self.redireccion_app
+        return f"https://{self.dominio}/vuelta/" if self.dominio else ""
 
     @property
     def db(self) -> Path:

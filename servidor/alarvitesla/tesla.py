@@ -116,6 +116,26 @@ class Tesla:
                 tokens = self._refrescar(tokens["refresh_token"])
             return tokens["access_token"]
 
+    def canjear_codigo(self, codigo: str, redireccion: str) -> None:
+        """Canjea el código del login hecho desde la app y guarda los tokens cifrados."""
+        r = httpx.post(self.config.url_token, data={
+            "grant_type": "authorization_code",
+            "client_id": self.config.client_id,
+            "client_secret": self.config.client_secret,
+            "code": codigo,
+            "audience": self.config.audiencia,
+            "redirect_uri": redireccion,
+        }, timeout=30)
+        if r.status_code != 200:
+            raise ErrorTesla(f"Tesla no acepta el código ({r.status_code}): {r.text[:200]}")
+        datos = r.json()
+        with self._cerrojo:
+            self._guardar_tokens({
+                "access_token": datos["access_token"],
+                "refresh_token": datos["refresh_token"],
+                "expira": time.time() + int(datos.get("expires_in", 28800)),
+            })
+
     def tiene_tokens(self) -> bool:
         return self._ruta_tokens.exists()
 
@@ -135,6 +155,15 @@ class Tesla:
         if r.status_code >= 400:
             raise ErrorTesla(f"{r.status_code}: {json.dumps(datos)[:300]}")
         return datos
+
+    def coches(self) -> list[dict]:
+        """Los coches de la cuenta. Leer la lista no despierta a ninguno."""
+        return self._peticion("GET", "/api/1/vehicles").get("response") or []
+
+    def llave_emparejada(self) -> bool:
+        """Si el coche tiene la llave virtual de la app. Tampoco despierta al coche."""
+        datos = self._peticion("POST", "/api/1/vehicles/fleet_status", {"vins": [self.config.vin]})
+        return self.config.vin in ((datos.get("response") or {}).get("key_paired_vins") or [])
 
     def despertar(self, espera: float = 40) -> bool:
         self._peticion("POST", f"/api/1/vehicles/{self.config.vin}/wake_up")
@@ -165,6 +194,8 @@ class Tesla:
 
     def configurar_telemetria(self) -> dict:
         c = self.config
+        if not c.vin:
+            raise ErrorTesla("Todavía no hay coche elegido.")
         if not (c.telemetria_host and Path(c.telemetria_ca).exists()):
             raise ErrorTesla("Faltan TELEMETRIA_HOST o el certificado de la CA de telemetría.")
         cuerpo = {

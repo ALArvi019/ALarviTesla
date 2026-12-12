@@ -28,21 +28,37 @@ herramientas/crear_certificados.sh <host_telemetria> <host_api>
 ## 2. Publicar la clave pública
 
 Tesla la busca en `https://<dominio>/.well-known/appspecific/com.tesla.3p.public-key.pem`.
-Lo más sencillo es un repositorio `<usuario>.github.io` con GitHub Pages que solo tenga ese
-fichero (y un `.nojekyll` para que GitHub sirva la carpeta oculta).
+Lo más sencillo es un repositorio con GitHub Pages y dominio propio que solo tenga ese
+fichero (y un `.nojekyll` para que GitHub sirva la carpeta oculta). Tesla no admite la
+palabra «tesla» en el dominio y exige HTTPS. El nombre de la telemetría tiene que colgar
+de este dominio (por ejemplo `telemetria.<dominio>`).
+
+Copia también `herramientas/pagina-vuelta/index.html` a `vuelta/index.html` del mismo sitio.
+Es la página a la que vuelve el login de Tesla hecho desde la app, y solo le pasa el código.
 
 ## 3. Registrar la app en Tesla
 
 En developer.tesla.com crea una aplicación:
 
 * Allowed origin: `https://<dominio>` (el de la clave pública).
-* Redirect URI: `http://localhost:8766/callback`.
+* Redirect URI: `https://<dominio>/vuelta/` para añadir el coche desde la app, y
+  `http://localhost:8766/callback` si prefieres hacerlo desde el ordenador.
 * Permisos: información del vehículo, ubicación y comandos.
 
-Guarda `TESLA_CLIENT_ID` y `TESLA_CLIENT_SECRET` en `~/.config/alarvitesla/tesla.env` y:
+Guarda `TESLA_CLIENT_ID` y `TESLA_CLIENT_SECRET` en `~/.config/alarvitesla/tesla.env` y
+registra el dominio (esto solo se puede desde el ordenador):
 
 ```bash
 herramientas/tesla.py registrar <dominio>   # una vez por región
+```
+
+Lo demás se hace desde la app, en **Ajustes, Tu coche**: entrar con Tesla en el navegador,
+elegir el coche, añadir la llave virtual y mandar la telemetría. Para eso el `.env` del
+servidor necesita `TESLA_CLIENT_ID`, `TESLA_CLIENT_SECRET` y `TESLA_DOMINIO`.
+
+Si prefieres hacerlo desde el ordenador:
+
+```bash
 herramientas/tesla.py login                 # abre el navegador, guarda el refresh token
 ```
 

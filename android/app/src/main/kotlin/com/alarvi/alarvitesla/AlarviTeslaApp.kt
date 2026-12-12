@@ -12,6 +12,7 @@ import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 
@@ -26,6 +27,9 @@ class AlarviTeslaApp : Application() {
         private set
 
     val alcance = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    /** Lo que trae la vuelta del login de Tesla, hasta que la pantalla del alta lo recoge. */
+    val vueltaTesla = MutableStateFlow<VueltaTesla?>(null)
 
     override fun onCreate() {
         super.onCreate()
@@ -63,3 +67,5 @@ class AlarviTeslaApp : Application() {
         }
     }
 }
+
+data class VueltaTesla(val codigo: String?, val estado: String?, val error: String?)

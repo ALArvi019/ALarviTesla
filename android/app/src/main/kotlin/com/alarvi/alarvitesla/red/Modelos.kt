@@ -124,3 +124,27 @@ data class ResultadoComando(val ok: Boolean, val error: String? = null)
 
 @Serializable
 data class VersionApp(val version: String, val versionCode: Int, val sha256: String, val tamano: Long = 0, val notas: String? = null)
+
+@Serializable
+data class EstadoAlta(
+    val appTesla: Boolean = false,
+    val dominio: String = "",
+    val redireccion: String = "",
+    val teslaVinculado: Boolean = false,
+    val vin: String = "",
+    val enlaceLlave: String = "",
+    val telemetriaLista: Boolean = false,
+    val telemetriaEnviada: String? = null,
+)
+
+@Serializable
+data class UrlLogin(val url: String)
+
+@Serializable
+data class CocheTesla(val vin: String, val nombre: String, val estado: String? = null)
+
+@Serializable
+data class CochesDeLaCuenta(val coches: List<CocheTesla> = emptyList(), val vin: String = "")
+
+@Serializable
+data class Llave(val emparejada: Boolean)

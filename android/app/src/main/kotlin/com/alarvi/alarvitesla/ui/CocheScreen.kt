@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -38,7 +39,7 @@ import com.alarvi.alarvitesla.dominio.Textos
 import com.alarvi.alarvitesla.red.Estado
 
 @Composable
-fun CocheScreen(abrirIncidente: (Int) -> Unit, vm: CocheVM = viewModel()) {
+fun CocheScreen(abrirIncidente: (Int) -> Unit, abrirAlta: () -> Unit, vm: CocheVM = viewModel()) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     var confirmarPitar by remember { mutableStateOf(false) }
 
@@ -53,7 +54,10 @@ fun CocheScreen(abrirIncidente: (Int) -> Unit, vm: CocheVM = viewModel()) {
             if (ui.cargando) CircularProgressIndicator()
             return@Column
         }
-        if (!e.teslaVinculado) AvisoError("El servidor aún no está vinculado con Tesla. Sigue docs/puesta-en-marcha.md.")
+        if (!e.teslaVinculado) {
+            AvisoError("Todavía no has añadido tu coche.")
+            Button(onClick = abrirAlta, modifier = Modifier.fillMaxWidth()) { Text("Añadir mi coche") }
+        }
 
         EstadoCentinela(e, abrirIncidente)
         Datos(e)

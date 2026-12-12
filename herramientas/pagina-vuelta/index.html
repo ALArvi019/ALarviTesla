@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Volver a ALarviTesla</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #111; color: #eee; text-align: center; padding: 4em 1.5em; }
+  a { display: inline-block; margin-top: 1.5em; padding: 1em 2em; border-radius: 2em; background: #e53935; color: #fff; text-decoration: none; font-weight: 600; }
+</style>
+</head>
+<body>
+<!-- Tesla vuelve aquí tras el login hecho desde la app. La página solo pasa el código a la app:
+     sin el client secret, que vive en el servidor, el código no sirve para nada. -->
+<p id="texto">Volviendo a la app…</p>
+<a id="boton" href="#">Volver a ALarviTesla</a>
+<script>
+  var consulta = location.search.slice(1);
+  var destino = "intent://vuelta?" + consulta + "#Intent;scheme=alarvitesla;end";
+  document.getElementById("boton").href = destino;
+  // Que el código no se quede en la barra ni en el historial.
+  history.replaceState(null, "", location.pathname);
+  if (!consulta) document.getElementById("texto").textContent = "No ha llegado nada de Tesla.";
+  else location.href = destino;
+</script>
+</body>
+</html>

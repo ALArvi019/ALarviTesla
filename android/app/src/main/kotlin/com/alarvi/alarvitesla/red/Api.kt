@@ -63,6 +63,13 @@ class Api(private val red: Red) {
     suspend fun altaDispositivo(token: String) { texto("POST", "dispositivo", json.encodeToString(Dispositivo.serializer(), Dispositivo(token))) }
     suspend fun avisoPrueba() { texto("POST", "aviso-prueba", "{}") }
     suspend fun configurarTelemetria(): String = texto("POST", "telemetria/configurar", "{}", red.lenta)
+    suspend fun alta(): EstadoAlta = json.decodeFromString(texto("GET", "alta"))
+    suspend fun loginTesla(): UrlLogin = json.decodeFromString(texto("POST", "alta/login", "{}"))
+    suspend fun codigoTesla(codigo: String, estado: String): CochesDeLaCuenta =
+        json.decodeFromString(texto("POST", "alta/codigo", json.encodeToString(CodigoTesla.serializer(), CodigoTesla(codigo, estado)), red.lenta))
+    suspend fun cochesTesla(): List<CocheTesla> = json.decodeFromString(texto("GET", "alta/coches", cliente = red.lenta))
+    suspend fun elegirCoche(vin: String) { texto("POST", "alta/coche", json.encodeToString(Eleccion.serializer(), Eleccion(vin)), red.lenta) }
+    suspend fun llave(): Llave = json.decodeFromString(texto("GET", "alta/llave", cliente = red.lenta))
     suspend fun version(): VersionApp = json.decodeFromString(texto("GET", "app/version"))
 
     suspend fun fotograma(carpeta: String, nombre: String): ByteArray = withContext(Dispatchers.IO) {
@@ -75,6 +82,12 @@ class Api(private val red: Red) {
 
     @kotlinx.serialization.Serializable
     private data class PeticionChat(val mensaje: String, val nueva: Boolean)
+
+    @kotlinx.serialization.Serializable
+    private data class CodigoTesla(val codigo: String, val estado: String)
+
+    @kotlinx.serialization.Serializable
+    private data class Eleccion(val vin: String)
 
     @kotlinx.serialization.Serializable
     private data class Dispositivo(val token: String)

@@ -35,7 +35,7 @@ import com.alarvi.alarvitesla.dominio.Textos
 import com.alarvi.alarvitesla.red.Ventana
 
 @Composable
-fun AjustesScreen(vm: AjustesVM = viewModel()) {
+fun AjustesScreen(abrirAlta: () -> Unit, vm: AjustesVM = viewModel()) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     val act by vm.actualizador.estado.collectAsStateWithLifecycle()
 
@@ -122,6 +122,13 @@ fun AjustesScreen(vm: AjustesVM = viewModel()) {
             Interruptor("Resumir cada incidente", a.resumenIa) { v -> vm.cambiar { it.copy(resumenIa = v) } }
             Interruptor("Parte diario del Centinela", a.informeDiario.activo) { v -> vm.cambiar { it.copy(informeDiario = it.informeDiario.copy(activo = v)) } }
             CampoHora("Hora del parte", a.informeDiario.hora) { h -> vm.cambiar { it.copy(informeDiario = it.informeDiario.copy(hora = h)) } }
+        }
+
+        Tarjeta {
+            Titulo("Tu coche")
+            Text("Entrar con tu cuenta de Tesla, elegir el coche, la llave virtual y la telemetría.",
+                color = Gris, style = MaterialTheme.typography.bodySmall)
+            Button(onClick = abrirAlta, modifier = Modifier.fillMaxWidth()) { Text("Añadir o cambiar el coche") }
         }
 
         Tarjeta {
